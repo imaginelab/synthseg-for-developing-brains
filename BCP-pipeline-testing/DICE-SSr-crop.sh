@@ -66,12 +66,10 @@ echo 'SynthSeg segmentation: '${synthseg_segmentation}
 
 resampled_groundtruth_segmentation=${bidsdir}/${subject}/${session}/${subject}_${session}_run-001_desc-resampled-into-BCP_dseg.nii.gz
 
-if false; then
 # Resample BOPS segementation into BCP grid. They are already in the same BCP space 
 python voxel-grid.py --seg ${groundtruth_segmentation} --target ${synthseg_segmentation} --out ${resampled_groundtruth_segmentation}
 echo 'Got BOPS segmentation in BCP space into correct grid'
 
-fi
 
 # Merge cortical labels for comparison with the ground truth 'cortex' labels
 #python merge_ctx_labels.py ${synthseg_segmentation} ${bidsdir}/${subject}/${session}/${subject}_${session}_acq-MPR_run-001_desc-SS-seg-merged-labels_T1w_labels.nii.gz
