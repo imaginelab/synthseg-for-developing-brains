@@ -4,7 +4,7 @@
 #SBATCH --cpus-per-task=1
 #SBATCH --account=CORE-WCHN-MELD-SL2-CPU
 #SBATCH --output=logs/DICE_crop_%a.txt
-#SBATCH --array=2-73
+#SBATCH --array=22-26
 #SBATCH --partition=icelake
 
 now=$(date +"%T")
@@ -41,7 +41,7 @@ FS_LICENSE=${TOOLPATH}/freesurfer/license.txt
 echo "Start python environment"
 # Setup SynthSeg
 # Will need to make conda available - change this to your own conda installation
-source /home/ld548/software/miniconda3/etc/profile.d/conda.sh
+source /home/co-mak1/miniconda3/etc/profile.d/conda.sh
 conda activate ${rdspath}/growthcharts/tools/synthseg/conda-envs/envs/synthseg_38
 synthsegpath=${rdspath}/growthcharts/tools/synthseg/SynthSeg/
 echo "Started python environment"
@@ -82,7 +82,7 @@ python merge_synthseg_to_bops_labels.py ${synthseg_segmentation} ${SS_BOPS_label
 python estimate-dice.py \
   ${resampled_groundtruth_segmentation} \
   ${SS_BOPS_labels} \
-  /home/ld548/rds/rds-kw350-meld/growthcharts/dev/BOPS/BIDS/LUT.txt \
+  /rds/project/kw350/rds-kw350-meld/growthcharts/dev/BOPS/BIDS/LUT.txt \
   ${derivatives_dir}/${subject}_${session}_acq-MPR_run-001_T1w_dice-scores-BOPS-labels.csv
 
 ### DICE BETWEEN QC-LABEL CLASSES IN BCP SYNTHSEG SEGMENTATION OUTPUT AND BOPS GROUNDTRUTH
