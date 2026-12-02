@@ -1,15 +1,15 @@
+library(ggbreak)
+library(ggpubr)
 library(readr)
 library(dplyr)
 library(stringr)
 library(purrr)
 library(emmeans)
-library(tidyr)
 library(paletteer)
-library(ggplot2)
-library(ggpubr)
 library(png)
 library(grid)
 library(ggridges)
+library(tidyr)
 
 
 setwd("/rds/project/kw350/rds-kw350-meld/growthcharts/dev/BOPS/code/")
@@ -170,22 +170,41 @@ QC_all_filtered <- QC_all %>%
 QC_all <- QC_all %>%
   dplyr::semi_join(QC_all_filtered, by = c("participant_id", "session"))
 
+p1 = QC_all %>% 
+  ggplot(aes(x = pipeline, y = qc_min, color = pipeline)) +
+  geom_jitter(alpha = 0.5, size = 2) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_hline(yintercept = 0.65, linetype = "dashed") +
+  theme_minimal() +
+  ylab("Minimum QC score") +
+  xlab("Pipeline") +
+  theme(
+    text = element_text(size = 12, face = "plain"),
+    legend.position = "none"
+  ) +
+  scale_color_manual(values = pipeline_colorscale) +
+  scale_y_break(c(0.1, 0.4), symbol = "slash") +
+  scale_y_continuous(
+    breaks = c(0, 0.1, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9),
+    labels = c("0", "0.1", "0.4", "0.5", "0.6", "0.7", "0.8", "0.9"),
+    sec.axis = dup_axis(labels = NULL, name = NULL)
+  )
 
 # for making p1 and p2 on local computer
-saveRDS(QC_all, file = "/rds/project/kw350/rds-kw350-meld/growthcharts/dev/BOPS/figs/QC_all.rds")
+# saveRDS(QC_all, file = "/rds/project/kw350/rds-kw350-meld/growthcharts/dev/BOPS/figs/QC_all.rds")
 
 
 # B | pipeline X min QC (without axis break)
-p1 = QC_all %>% 
-  ggplot(aes(x=pipeline, y=qc_min, color=pipeline))+
-  geom_jitter(alpha=0.6, size=2)+
-  geom_boxplot(outlier.shape = NA)+
-  geom_hline(yintercept = 0.65, linetype='dashed')+
-  theme_minimal()+
-  ylab('Minimum QC score')+xlab('Pipeline')+
-  theme(text=element_text(size=12, face = "plain", family = ""), legend.position = 'none')+
-  labs(color='Pipeline')+
-  scale_color_manual(values=pipeline_colorscale) #+ 
+#p1 = QC_all %>% 
+#  ggplot(aes(x=pipeline, y=qc_min, color=pipeline))+
+#  geom_jitter(alpha=0.6, size=2)+
+#  geom_boxplot(outlier.shape = NA)+
+#  geom_hline(yintercept = 0.65, linetype='dashed')+
+#  theme_minimal()+
+#  ylab('Minimum QC score')+xlab('Pipeline')+
+#  theme(text=element_text(size=12, face = "plain", family = ""), legend.position = 'none')+
+#  labs(color='Pipeline')+
+#  scale_color_manual(values=pipeline_colorscale) #+ 
   #ggbreak::scale_y_break(c(0.1, 0.3))
 
 
@@ -210,21 +229,35 @@ DICE_QC <- DICE_QC %>%
 DICE_QC_all <- DICE_QC_all %>%
   dplyr::semi_join(DICE_QC_filtered, by = c("participant_id", "session"))
 
-
-# for making p1 and p2 on local computer
-saveRDS(DICE_QC, file = "/rds/project/kw350/rds-kw350-meld/growthcharts/dev/BOPS/figs/DICE_QC.rds")
-
-
-# A | pipeline X min Dice (without axis break)
 p2 = DICE_QC %>%
   ggplot(aes(x=pipeline, y=dice_min, color=pipeline))+
-  geom_jitter(alpha=0.4, size=2)+
+  geom_jitter(alpha=0.5, size=2)+
   geom_boxplot(outliers = FALSE)+
   theme_minimal()+
   ylab('Minimum Dice score')+xlab('Pipeline')+
   labs(color='Pipeline')+
   theme(text=element_text(size=12, face = "plain", family = ""), legend.position = 'none')+
-  scale_color_manual(values=pipeline_colorscale)
+  scale_color_manual(values=pipeline_colorscale) + 
+  ggbreak::scale_y_break(c(0.01, 0.5), symbol = "slash") +
+  scale_y_continuous(
+    breaks = c(0, 0.5, 0.6, 0.7, 0.8, 0.9),
+    labels = c("0", "0.5", "0.6", "0.7", "0.8", "0.9"),
+    sec.axis = dup_axis(labels = NULL, name = NULL))
+
+# for making p1 and p2 on local computer
+# saveRDS(DICE_QC, file = "/rds/project/kw350/rds-kw350-meld/growthcharts/dev/BOPS/figs/DICE_QC.rds")
+
+
+# A | pipeline X min Dice (without axis break)
+#p2 = DICE_QC %>%
+#  ggplot(aes(x=pipeline, y=dice_min, color=pipeline))+
+#  geom_jitter(alpha=0.4, size=2)+
+#  geom_boxplot(outliers = FALSE)+
+#  theme_minimal()+
+#  ylab('Minimum Dice score')+xlab('Pipeline')+
+#  labs(color='Pipeline')+
+#  theme(text=element_text(size=12, face = "plain", family = ""), legend.position = 'none')+
+#  scale_color_manual(values=pipeline_colorscale)
 
 # m1.dice = lme(median_dice~pipeline, random=(~1|participant_id),data = DICE_all_summary)
 # anova(m1.dice)
@@ -476,6 +509,7 @@ df_plot_regional <- QC_DICE_combined %>%
   filter(clean_name != "min", 
          clean_name != "general csf")
 
+df_plot_regional$title_region = str_to_sentence(df_plot_regional$clean_name)
 df_plot_regional$title_region = df_plot_regional$title_region %>% 
   str_replace("^(\\S+)\\s(\\S+)$","\\1 &\n\\2") %>% 
   str_replace("General", "General\n") 
@@ -496,7 +530,7 @@ p14 = df_plot_regional %>%
   theme(text=element_text(size=12, face = "plain", family = ""), 
     legend.position="none")+
   ylab('Region')+
-  xlab('Minimum Dice score') 
+  xlab('Dice score') 
 
 
 
@@ -806,15 +840,17 @@ title_theme <- theme(
   plot.title.position = "plot", 
   plot.margin = margin(5.5, 5.5, 5.5, 5.5)
 )
-blank_panel_with_legend_C <- blank_panel + labs(title = "A | Dice by pipeline") + title_theme
-blank_panel_with_legend_D <- blank_panel + labs(title = "B | QC score by pipeline") + title_theme
+#blank_panel_with_legend_C <- blank_panel + labs(title = "A | Dice by pipeline") + title_theme
+#blank_panel_with_legend_D <- blank_panel + labs(title = "B | QC score by pipeline") + title_theme
+p1_with_legend <- p1 + labs(title = "A | Dice by pipeline") + title_theme
+p2_with_legend <- p2 + labs(title = "B | QC score by pipeline") + title_theme
 p4_with_legend <- p4 + labs(title = "C | Dice improvement in young infants") + title_theme
 p3_with_legend <- p3 + labs(title = "D | QC improvement in young infants") + title_theme
 p5_with_legend <- p5_new + labs(title = "E | Improvements in Dice vs QC") + title_theme
 p14_with_legend <- p14 + labs(title = "F | Dice improvement by region") + title_theme
 
 fig3_final=ggarrange(
-  ggarrange(blank_panel_with_legend_C, blank_panel_with_legend_D, nrow=1, legend="none"),
+  ggarrange(p1_with_legend, p2_with_legend, nrow=1, legend="none"),
   ggarrange(p4_with_legend, p3_with_legend, nrow = 1,legend = "none"),
   ggarrange(p5_with_legend,p14_with_legend, nrow = 1,legend = 'none'), 
   leg,
@@ -823,10 +859,75 @@ fig3_final=ggarrange(
   align="v"
 )
 
+#fig3_final=ggarrange(
+#  ggarrange(blank_panel_with_legend_C, blank_panel_with_legend_D, nrow=1, legend="none"),
+#  ggarrange(p4_with_legend, p3_with_legend, nrow = 1,legend = "none"),
+#  ggarrange(p5_with_legend,p14_with_legend, nrow = 1,legend = 'none'), 
+#  leg,
+#  heights = c(1,1,1.5, 0.12),
+#  nrow = 4, 
+#  align="v"
+#)
+
 ggsave(fig3_final, filename = paste0(outpath,'fig3.png'), bg='white', height = 9, width=10)
 ggsave(fig3_final, filename = paste0(outpath,'fig3.pdf'), device = cairo_pdf, bg='white', height = 9, width=10)
 
+####### Sensitivity analysis
 
+path_qc_bibsnet = Sys.glob('BCP-pipeline-testing/BIDS/derivatives/bibsnet-vanilla/sub-*/ses-*/*_T1w_dice-scores-qc-labels.csv')
+DICE_QC_bibsnet = aggregate_dice(path_qc_bibsnet, pat="^.*/(sub-[^_]+)_(ses-[^_]+)_(.+)_dice-scores-qc-labels\\.csv$"); 
+DICE_QC_bibsnet$pipeline='bibsnet'
+colnames(DICE_QC_bibsnet)[1] = 'participant_id'
+# visually assessed that the registration of BOPS into BCP space wasnt good for this subject
+DICE_QC_bibsnet = DICE_QC_bibsnet %>% filter(! (participant_id == 'sub-372377' & session=='ses-2mo'))
+
+DICE_QC_bibsnet_min = DICE_QC_bibsnet %>% 
+  filter(name != 'qc.general.csf') %>% 
+  filter(name != 'qc.cerebellum') %>% 
+  group_by(pipeline, participant_id, session) %>% 
+  summarise(dice_min=min(dice, na.rm=T))
+
+DICE_QC_bibsnet = DICE_QC_bibsnet[,c('participant_id','session','name','dice','pipeline')]
+
+DICE_SI = DICE_QC %>% full_join(DICE_QC_bibsnet_min)
+DICE_SI_regional = DICE_QC_all %>% full_join(DICE_QC_bibsnet)
+DICE_SI_regional$clean_name = gsub('\\.',' ',gsub('qc.','',DICE_SI_regional$name))
+DICE_SI_regional$title_region = str_to_sentence(DICE_SI_regional$clean_name)
+DICE_SI_regional$title_region = DICE_SI_regional$title_region %>% 
+  str_replace("^(\\S+)\\s(\\S+)$","\\1 &\n\\2") %>% 
+  str_replace("General", "General\n") 
+DICE_SI_regional$title_region = factor(DICE_SI_regional$title_region, 
+                                       levels=c('General\n grey matter', 'General\n white matter', 'Hippocampus &\namygdala','Putamen &\npallidum', 'Brainstem', 'Cerebellum', 'Thalamus' ))
+
+
+
+pSI = DICE_SI %>%
+  filter(pipeline == 'rescale+crop' | pipeline == 'bibsnet') %>%
+  ggplot(aes(x=pipeline, y=dice_min, color=pipeline))+
+  geom_jitter(alpha=0.5, size=2)+
+  geom_boxplot(outliers = FALSE)+
+  theme_minimal()+
+  ylab('Minimum Dice score')+xlab('Pipeline')+
+  labs(color='Pipeline')+
+  theme(text=element_text(size=12, face = "plain", family = ""), legend.position = 'none')+
+  scale_color_manual(values = pipeline_colorscale[c(1,4)])
+
+    # new F | Dice by region
+pSI_regional = DICE_SI_regional %>% 
+  filter(pipeline == 'rescale+crop' | pipeline == 'bibsnet') %>%
+  filter(title_region!= 'Cerebellum' & !is.na(title_region)) %>%
+  ggplot(aes(x = dice, y = title_region, color = pipeline, fill=pipeline)) +
+  geom_density_ridges(alpha = 0.5, scale = 0.9) +
+  scale_fill_manual(values = pipeline_colorscale[c(1,4)]) +
+  scale_color_manual(values = pipeline_colorscale[c(1,4)]) +
+  scale_x_continuous(labels = scales::label_number(accuracy = 0.1)) +
+  scale_y_discrete(limits = rev) +
+  theme_minimal() +
+  theme(text=element_text(size=12, face = "plain", family = ""))+
+  ylab('Region')+
+  xlab('Dice score') 
+
+ggsave(ggarrange(pSI, pSI_regional, widths=c(1.5,3)),filename=paste0(outpath,'/test_fig.png'), bg='white', height=3.5, width=8)
 
 ####### ANALYSIS: REGIONAL DICE SCORE (removed)  
 

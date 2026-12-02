@@ -2,6 +2,9 @@ library(tidyverse)
 library(dplyr)
 library(ggpubr)
 library(exact2x2)
+library(stringr)
+library(forcats)
+libary(tidyr)
 
 setwd("/rds/project/kw350/rds-kw350-meld/growthcharts/dev/BOPS/")
 
@@ -115,7 +118,7 @@ ALL <- ALL %>%
 
 
 write.csv(ALL, file = paste0(basepath,'/other/final_all_dataset.csv'), row.names = F)
-ALL=read.csv('/rds/project/kw350/rds-kw350-meld/growthcharts/dev/BOPS/other/final_all_dataset.csv') # has a mix of T1s and T2s for dHCP and HBCD, other datasets only T1
+#ALL=read.csv('/rds/project/kw350/rds-kw350-meld/growthcharts/dev/BOPS/other/final_all_dataset.csv') # has a mix of T1s and T2s for dHCP and HBCD, other datasets only T1
 
 
 # Bin-level % >= 0.65
@@ -126,7 +129,7 @@ PERC <- ALL %>%
 
 # One shared palette for 'study' used in both plots
 study_levels <- levels(ALL$study)
-custom_colorscale=scales::hue_pal()(length(study_levels))
+#custom_colorscale=scales::hue_pal()(length(study_levels))
 custom_colorscale=paletteer::paletteer_d("khroma::nightfall")[-17]
 study_colors_lifespan <- setNames(custom_colorscale, study_levels)
 
@@ -452,8 +455,8 @@ agebin_qc_results <- agebin_qc_results %>%
       TRUE           ~ ""
     ))
 
-library(gt)
-agebin_qc_results %>% gt() 
+#library(gt)
+#agebin_qc_results %>% gt() 
 
 write.csv(agebin_qc_results, "/rds/project/kw350/rds-kw350-meld/growthcharts/dev/BOPS/figs/supplementary/agebin_qc_results.csv", row.names=FALSE)
 
